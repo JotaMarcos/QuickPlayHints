@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useJobsGame } from '@/lib/stores/useJobsGame';
+import { useAudio } from '@/lib/stores/useAudio';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
-import { Users, Play } from 'lucide-react';
+import { Users, Play, Volume2, VolumeX } from 'lucide-react';
 
 interface LobbyProps {
   onStart: () => void;
@@ -14,6 +15,7 @@ export function Lobby({ onStart }: LobbyProps) {
   const [roomCode, setRoomCode] = useState('');
   const [isJoining, setIsJoining] = useState(false);
   const { connect, connected, roomCode: currentRoomCode, players } = useJobsGame();
+  const { isMuted, toggleMute } = useAudio();
 
   const handleCreateRoom = () => {
     if (playerName.trim()) {
@@ -37,6 +39,15 @@ export function Lobby({ onStart }: LobbyProps) {
   if (connected && currentRoomCode) {
     return (
       <div className="min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+        <Button
+          onClick={toggleMute}
+          variant="outline"
+          size="icon"
+          className="fixed top-4 right-4 rounded-lg z-10"
+          title={isMuted ? "Unmute sounds" : "Mute sounds"}
+        >
+          {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+        </Button>
         <Card className="w-full max-w-md shadow-xl">
           <CardHeader className="text-center">
             <CardTitle className="text-3xl font-bold text-gray-800">Room Ready!</CardTitle>
@@ -85,6 +96,15 @@ export function Lobby({ onStart }: LobbyProps) {
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+      <Button
+        onClick={toggleMute}
+        variant="outline"
+        size="icon"
+        className="fixed top-4 right-4 rounded-lg z-10"
+        title={isMuted ? "Unmute sounds" : "Mute sounds"}
+      >
+        {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+      </Button>
       <Card className="w-full max-w-md shadow-xl">
         <CardHeader className="text-center">
           <CardTitle className="text-4xl font-bold text-gray-800">Jobs Connection</CardTitle>

@@ -1,7 +1,7 @@
 import { useJobsGame } from '@/lib/stores/useJobsGame';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
-import { Lightbulb, RotateCcw, Trophy, Users } from 'lucide-react';
+import { Lightbulb, RotateCcw, Trophy, Users, Volume2, VolumeX } from 'lucide-react';
 import { useAudio } from '@/lib/stores/useAudio';
 import { useEffect } from 'react';
 import Confetti from 'react-confetti';
@@ -38,13 +38,23 @@ export function GameBoard() {
     isPairMatched
   } = useJobsGame();
   
-  const { playSuccess } = useAudio();
+  const { playSuccess, playHit, isMuted, toggleMute } = useAudio();
   
   useEffect(() => {
     if (showCelebration) {
       playSuccess();
     }
   }, [showCelebration, playSuccess]);
+  
+  const handleSelectItem = (itemId: string) => {
+    playHit();
+    selectItem(itemId);
+  };
+  
+  const handleRequestHint = (itemId: string) => {
+    playHit();
+    requestHint(itemId);
+  };
 
   const isItemFullyMatched = (itemId: string) => {
     const item = items.find(i => i.id === itemId);
@@ -100,6 +110,16 @@ export function GameBoard() {
                   {hintsUsed} hints
                 </span>
               </div>
+              
+              <Button
+                onClick={toggleMute}
+                variant="outline"
+                size="icon"
+                className="rounded-lg"
+                title={isMuted ? "Unmute sounds" : "Mute sounds"}
+              >
+                {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+              </Button>
             </div>
           </div>
         </div>
@@ -150,7 +170,7 @@ export function GameBoard() {
             return (
               <div key={item.id} className="relative">
                 <button
-                  onClick={() => selectItem(item.id)}
+                  onClick={() => handleSelectItem(item.id)}
                   disabled={fullyMatched}
                   className={`
                     w-full aspect-square rounded-lg border-4 transition-all
@@ -174,7 +194,7 @@ export function GameBoard() {
                   <Button
                     onClick={(e) => {
                       e.stopPropagation();
-                      requestHint(item.id);
+                      handleRequestHint(item.id);
                     }}
                     size="sm"
                     variant="outline"
